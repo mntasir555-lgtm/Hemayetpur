@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidListing(data) {
+      return data.ownerName is string && data.ownerName.size() <= 100
+          && data.phoneNumber is string && data.phoneNumber.size() <= 20
+          && data.title is string && data.title.size() <= 200
+          && data.rentAmount is number && data.rentAmount > 0
+          && data.mapLocation is string && data.mapLocation.size() <= 1000
+          && data.description is string && data.description.size() <= 5000
+          && (data.imageUrls is list && data.imageUrls.size() <= 5)
+          && (data.externalGalleryLink == null || (data.externalGalleryLink is string && data.externalGalleryLink.size() <= 1000))
+          && (data.externalLinks == null || (data.externalLinks is list && data.externalLinks.size() <= 10))
+          && data.ownerId is string && data.ownerId.size() <= 128
+          && data.status in ['active', 'deleted', 'hidden']
+          && data.createdAt is number;
+    }
+
+    match /listings/{listingId} {
+      allow read: if true;
+      allow create: if isValidListing(incoming());
+      allow update: if isValidListing(incoming()) 
+                     && incoming().ownerId == existing().ownerId
+                     && (incoming().createdAt == existing().createdAt || incoming().createdAt == null);
+      allow delete: if false; // Prefer status = 'deleted'
+    }
+  }
+}

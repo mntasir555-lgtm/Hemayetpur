@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "RentalHouse": {
+      "title": "Rental House",
+      "description": "A house listing for rent in Hemayetpur",
+      "type": "object",
+      "properties": {
+        "ownerName": { "type": "string", "description": "Name of the owner" },
+        "phoneNumber": { "type": "string", "description": "Contact number" },
+        "title": { "type": "string", "description": "Listing title" },
+        "rentAmount": { "type": "number", "description": "Monthly rent" },
+        "mapLocation": { "type": "string", "description": "Google Maps URL" },
+        "description": { "type": "string", "description": "Detailed description" },
+        "imageUrls": { "type": "array", "items": { "type": "string" }, "description": "List of image URLs" },
+        "videoUrl": { "type": "string", "description": "Optional video tour URL" },
+        "externalGalleryLink": { "type": "string", "description": "Link to external photo gallery (e.g. Google Drive)" },
+        "externalLinks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          },
+          "description": "List of external links with titles"
+        },
+        "ownerId": { "type": "string", "description": "Device ID of the poster" },
+        "status": { "type": "string", "enum": ["active", "deleted"], "description": "Listing status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["ownerName", "phoneNumber", "title", "rentAmount", "mapLocation", "description", "ownerId", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "listings/{listingId}": {
+      "schema": "RentalHouse",
+      "description": "Collection of house listings"
+    }
+  }
+}
